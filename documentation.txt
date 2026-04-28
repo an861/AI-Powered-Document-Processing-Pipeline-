@@ -1,0 +1,9 @@
+# Command to start uv
+
+uv init -> Creates pyproject.toml file
+
+uv venv -> Creates a .venv folder
+source .venv/bin/activate  -> activates the env
+uv sync -> checks dependencies in pyproject.toml file and installs in the env
+
+
