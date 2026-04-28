@@ -1,0 +1,141 @@
+# .pre-commit-config.yaml
+
+exclude: >
+  ^tests/fixtures/|
+  ^migrations/|
+  ^docs/|
+  ^build/|
+  ^dist/|
+  ^.tox/|
+  ^.eggs/|
+  ^.mypy_cache/|
+  ^.pytest_cache/|
+  ^.coverage|
+  ^__pycache__/|
+  ^deployment/|
+  ^uv.lock
+
+repos:
+  # -------------------------------
+  # Python syntax modernization
+  # -------------------------------
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.19.1
+    hooks:
+      - id: pyupgrade
+        args: [--py311-plus]
+
+  # -------------------------------
+  # Generic pre-commit hooks
+  # -------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-ast
+      - id: check-builtin-literals
+      - id: check-case-conflict
+      - id: check-docstring-first
+      - id: check-merge-conflict
+      - id: debug-statements
+      - id: check-symlinks
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: fix-byte-order-marker
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+      - id: detect-private-key
+      - id: requirements-txt-fixer
+      - id: check-shebang-scripts-are-executable
+
+      - id: no-commit-to-branch
+        args:
+          [
+            "--branch", "main",
+            "--branch", "master",
+            "--branch", "dev"
+          ]
+
+      - id: name-tests-test
+        args: [--pytest-test-first]
+
+      - id: pretty-format-json
+        args: [--autofix, --indent, "2"]
+
+  # -------------------------------
+  # Code formatter - Black
+  # -------------------------------
+  - repo: https://github.com/psf/black
+    rev: 25.1.0
+    hooks:
+      - id: black
+        args: [--line-length=100]
+
+  # -------------------------------
+  # Import sorter - isort
+  # -------------------------------
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args: ["--profile", "black", "--line-length", "100"]
+
+  # -------------------------------
+  # Ruff (lint + auto-fix + formatter)
+  # -------------------------------
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.6
+    hooks:
+      - id: ruff
+        args:
+          [
+            --fix,
+            --exit-non-zero-on-fix
+          ]
+
+      - id: ruff-format
+        args: [--check]
+
+  # -------------------------------
+  # Security checks
+  # -------------------------------
+  - repo: https://github.com/pycqa/bandit
+    rev: 1.8.3
+    hooks:
+      - id: bandit
+        args: ["-r", "."]
+
+  # -------------------------------
+  # Static typing
+  # -------------------------------
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.15.0
+    hooks:
+      - id: mypy
+        args:
+          [
+            "--ignore-missing-imports",
+            "--strict-optional"
+          ]
+        additional_dependencies:
+          - pydantic
+          - sqlalchemy
+          - fastapi
+          - redis
+          - boto3
+          - anthropic
+
+  # -------------------------------
+  # Test coverage gate
+  # -------------------------------
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest-check
+        language: system
+        entry: pytest -v
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
